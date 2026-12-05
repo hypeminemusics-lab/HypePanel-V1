@@ -1,0 +1,12 @@
+{
+  "name": "hypepanel-v1",
+  "version": "1.0.0",
+  "description": "HypePanel-V1 - Custom Lightweight Red-Themed Hosting & SMM Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
