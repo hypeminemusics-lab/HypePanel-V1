@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HypePanel-V1 | JTG-Style Control & Auto-Installer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="exitOverlay" class="exit-overlay hidden">
+    <div class="exit-box">
+      <h1>Session Terminated</h1>
+      <p>You have safely exited <strong>HypePanel-V1</strong>.</p>
+      <button class="btn btn-primary" onclick="resumeSession()">Re-Open HypePanel</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar (JTG Menu Style) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">V1</span>
+        <div>
+          <h2>HypePanel</h2>
+          <small>JTG-Style Engine</small>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <p class="menu-label">CORE ACTIONS</p>
+        <button class="menu-item active" data-tab="tab-add-panel">
+          <span>[1]</span> Add Panel
+        </button>
+        <button class="menu-item" data-tab="tab-add-nodes">
+          <span>[2]</span> Add Nodes
+        </button>
+        <button class="menu-item" data-tab="tab-combo">
+          <span>[3]</span> Add Panel &amp; Nodes
+        </button>
+
+        <p class="menu-label">JTG COMPULSORY TOOLS</p>
+        <button class="menu-item" data-tab="tab-scripts">
+          <span>[4]</span> Auto-Install Script &amp; Wings
+        </button>
+        <button class="menu-item" data-tab="tab-tunnel">
+          <span>[5]</span> Cloudflare Tunnel (No-Port)
+        </button>
+        <button class="menu-item" data-tab="tab-overview">
+          <span>[6]</span> Infrastructure &amp; Logs
+        </button>
+
+        <p class="menu-label">DANGER &amp; SESSION</p>
+        <button class="menu-item danger-item" data-tab="tab-wipe">
+          <span>[7]</span> Delete Everything
+        </button>
+        <button class="menu-item exit-item" onclick="exitPage()">
+          <span>[0]</span> Exit The Page
+        </button>
+      </nav>
+
+      <div class="sys-box" id="sysBox">
+        <div class="sys-row"><span>CPU Cores:</span><strong id="statCpu">-</strong></div>
+        <div class="sys-row"><span>RAM Used:</span><strong id="statRam">-</strong></div>
+        <div class="sys-row"><span>Uptime:</span><strong id="statUptime">-</strong></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>HypePanel-V1 Control Console</h1>
+          <p class="subtitle">Zero-bloat Panel, Wings Node, Cloudflare Tunnel &amp; Bash Auto-Installer</p>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi"><span id="kpiPanels">0</span><small>Panels</small></div>
+          <div class="kpi"><span id="kpiNodes">0</span><small>Nodes</small></div>
+          <div class="kpi"><span id="kpiTunnels">0</span><small>Tunnels</small></div>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB 1: ADD PANEL -->
+      <section id="tab-add-panel" class="tab-section active">
+        <div class="card">
+          <h3>[1] Add Standalone Panel</h3>
+          <p class="muted">Deploy a new game/VPS control panel with automatic SSL &amp; firewall setup.</p>
+          <form id="formAddPanel" class="grid-form">
+            <div class="field">
+              <label>Panel Name *</label>
+              <input type="text" id="pName" placeholder="e.g. HypePanel Main" required />
+            </div>
+            <div class="field">
+              <label>Domain or IPv4 *</label>
+              <input type="text" id="pDomain" placeholder="e.g. panel.nexoracloud.xyz" required />
+            </div>
+            <div class="field">
+              <label>Panel Software</label>
+              <select id="pSoftware">
+                <option value="Pterodactyl">Pterodactyl Panel (Latest)</option>
+                <option value="Pelican">Pelican Panel (Beta)</option>
+                <option value="Jexactyl">Jexactyl (Billing + Panel)</option>
+                <option value="HypePanel-Custom">HypePanel Custom Fork</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Admin Email</label>
+              <input type="email" id="pEmail" placeholder="admin@nexoracloud.xyz" />
+            </div>
+            <div class="field checkbox-field">
+              <label>
+                <input type="checkbox" id="pSsl" checked />
+                Auto-Configure Let's Encrypt SSL (HTTPS)
+              </label>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Deploy Panel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADD NODES -->
+      <section id="tab-add-nodes" class="tab-section">
+        <div class="card">
+          <h3>[2] Add Wings Node</h3>
+          <p class="muted">Attach a VPS daemon node with memory, disk, and port allocations.</p>
+          <form id="formAddNode" class="grid-form">
+            <div class="field">
+              <label>Target Panel</label>
+              <select id="nPanelId">
+                <option value="unassigned">-- Standalone / Unassigned --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Node Name *</label>
+              <input type="text" id="nName" placeholder="e.g. PK-Node-01" required />
+            </div>
+            <div class="field">
+              <label>Node FQDN or IP *</label>
+              <input type="text" id="nFqdn" placeholder="e.g. node1.nexoracloud.xyz" required />
+            </div>
+            <div class="field">
+              <label>Location Tag</label>
+              <input type="text" id="nLocation" value="PK-ISB-01" />
+            </div>
+            <div class="field">
+              <label>Total RAM (MB)</label>
+              <input type="number" id="nRam" value="65536" />
+            </div>
+            <div class="field">
+              <label>Total Disk (MB)</label>
+              <input type="number" id="nDisk" value="256000" />
+            </div>
+            <div class="field">
+              <label>Daemon Port</label>
+              <input type="number" id="nDaemonPort" value="8080" />
+            </div>
+            <div class="field">
+              <label>Server Port Range</label>
+              <input type="text" id="nPorts" value="25565-25650" />
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Add Node &amp; Generate Token</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADD PANEL AND NODES -->
+      <section id="tab-combo" class="tab-section">
+        <div class="card">
+          <h3>[3] Add Panel &amp; Nodes Together (All-in-One)</h3>
+          <p class="muted">Deploy a complete hosting cluster (Panel + multiple Wings nodes) in one click.</p>
+          <form id="formCombo" class="grid-form">
+            <div class="field">
+              <label>Panel Name *</label>
+              <input type="text" id="cPanelName" placeholder="e.g. Nexora Game Panel" required />
+            </div>
+            <div class="field">
+              <label>Panel Domain / IP *</label>
+              <input type="text" id="cPanelDomain" placeholder="e.g. panel.hypenodes.net" required />
+            </div>
+            <div class="field">
+              <label>Panel Software</label>
+              <select id="cPanelSoftware">
+                <option value="Pterodactyl">Pterodactyl Panel</option>
+                <option value="Pelican">Pelican Panel</option>
+                <option value="Jexactyl">Jexactyl</option>
+              </select>
+            </div>
+            <div class="field checkbox-field">
+              <label><input type="checkbox" id="cPanelSsl" checked /> Enable SSL</label>
+            </div>
+
+            <div class="field full">
+              <div class="sub-header">
+                <h4>Linked Nodes</h4>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addComboNodeRow()">+ Add Another Node</button>
+              </div>
+              <div id="comboNodesContainer"></div>
+            </div>
+
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Deploy Panel + All Nodes</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: JTG AUTO-INSTALL SCRIPT & WINGS CONFIG -->
+      <section id="tab-scripts" class="tab-section">
+        <div class="card">
+          <h3>[4] JTG-Style Bash Auto-Installer &amp; Wings `config.yml`</h3>
+          <p class="muted">Copy and paste directly into your Ubuntu/Debian VPS terminal (supports Docker &amp; non-KVM VPS).</p>
+
+          <div class="grid-form">
+            <div class="field">
+              <label>Select Deployed Panel</label>
+              <select id="scriptPanelSelect" onchange="renderScripts()"></select>
+            </div>
+            <div class="field">
+              <label>Select Deployed Node</label>
+              <select id="scriptNodeSelect" onchange="renderScripts()"></select>
+            </div>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>1-Line VPS Bash Installer (Panel + MariaDB + Redis + Nginx + Wings)</span>
+              <button class="btn btn-secondary btn-sm" onclick="copyText('bashOutput')">Copy Bash</button>
+            </div>
+            <pre id="bashOutput"></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Auto-Generated `/etc/pterodactyl/config.yml`</span>
+              <button class="btn btn-secondary btn-sm" onclick="copyText('wingsOutput')">Copy config.yml</button>
+            </div>
+            <pre id="wingsOutput"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CLOUDFLARE TUNNEL (NO IPv4 / NO PORT FORWARDING) -->
+      <section id="tab-tunnel" class="tab-section">
+        <div class="card">
+          <h3>[5] Cloudflare Tunnel Setup (For IPv6-Only / Docker VPS)</h3>
+          <p class="muted">Expose your Panel or Wings without a dedicated IPv4 address or open router ports.</p>
+          <form id="formTunnel" class="grid-form">
+            <div class="field">
+              <label>Public Domain Hostname *</label>
+              <input type="text" id="tHostname" placeholder="e.g. panel.yourdomain.com" required />
+            </div>
+            <div class="field">
+              <label>Local Service Target *</label>
+              <input type="text" id="tLocal" value="http://localhost:80" required />
+            </div>
+            <div class="field full">
+              <label>Cloudflare Tunnel Token (Optional - auto-generates if blank)</label>
+              <input type="text" id="tToken" placeholder="Paste cloudflared token..." />
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Create Tunnel &amp; Get Command</button>
+            </div>
+          </form>
+
+          <div id="tunnelList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: INFRASTRUCTURE OVERVIEW & LOGS -->
+      <section id="tab-overview" class="tab-section">
+        <div class="two-col">
+          <div class="card">
+            <h3>Deployed Panels</h3>
+            <div id="panelsList" class="stack-list"></div>
+          </div>
+          <div class="card">
+            <h3>Deployed Nodes</h3>
+            <div id="nodesList" class="stack-list"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Live Action Console Logs</h3>
+          <div id="logsList" class="console-box"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: DELETE EVERYTHING -->
+      <section id="tab-wipe" class="tab-section">
+        <div class="card danger-card">
+          <h3>[7] Delete Everything (Factory Reset)</h3>
+          <p class="muted">This will permanently remove all panels, nodes, tunnels, and saved `data.json` records.</p>
+          <div class="wipe-controls">
+            <input type="text" id="wipeConfirmInput" placeholder="Type DELETE to confirm" />
+            <button class="btn btn-danger" onclick="deleteEverything()">Delete Everything Now</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
